@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "community-bridge": {
+      "command": "dotnet",
+      "args": ["/ABSOLUTE/PATH/community-bridge-mcp/src/CommunityBridge.Server/bin/Debug/net10.0/CommunityBridge.Server.dll"],
+      "env": {
+        "COMMUNITY_BRIDGE_DB": "/ABSOLUTE/PATH/community-bridge-mcp/data/community-bridge.db",
+        "COMMUNITY_BRIDGE_STAFF_ID": "bridge-caseworker"
+      }
+    }
+  }
+}
