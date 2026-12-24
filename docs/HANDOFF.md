@@ -3,13 +3,14 @@
 ## Status
 | Task | State |
 |---|---|
-| T0 Specification | Written and committed before any code. **Not yet reviewed by the author.** |
+| T0 Specification | Written and committed before any code. The author approved v1.1 on 2026-12-24, from a summary, a gap list against the brief and the proposed changes. |
 | T1-T6 | Not started. No code, build or test exists yet. |
 
 ## Time log (cap: 3 hours of active work)
 | Session | UTC | Work |
 |---|---|---|
 | 1 | 2026-12-24, 13:20 to 13:40 | Brief analysis, planning, specification, handoff |
+| 2 | 2026-12-24, 15:14 to (open) | Spec review and v1.1, then T1-T6 |
 
 This is elapsed session time. The author's reading and review time outside it is not included; add it before submission.
 

@@ -5,7 +5,8 @@ Common rules:
 - Failure returns `isError: true` with JSON text. It has no `structuredContent`, because errors do not match the tool's output schema:
   `{"error":{"code":"INVALID_STATE","message":"...","currentStatus":"Paid"}}`. `currentStatus` appears only for `INVALID_STATE`.
 - Fields are required unless marked `?`. Amounts are strings with two decimals in USD. Times are UTC ISO 8601.
-- `BUSY` and `INTERNAL_ERROR` are possible from every tool.
+- `BUSY` and `INTERNAL_ERROR` are possible from every tool, and so is `VALIDATION_ERROR` when arguments do not fit the input schema.
+- IDs and `idempotencyKey` are 1-100 characters and not blank. `purpose` is 1-500 characters after trimming.
 
 ## Shared types
 ```
@@ -31,7 +32,7 @@ FundSummary = { fundId, fundName, allocation, committed, paid, available }
 | `record_payment` | Record one simulated payment for the full amount of an Approved request. No real money moves. Finance only. | `requestId` | `{ request: Request, fund: FundSummary }` | FORBIDDEN, VALIDATION_ERROR, NOT_FOUND, INVALID_STATE |
 | `get_request` | Get one request by ID. | `requestId` | `{ request: Request }` | VALIDATION_ERROR, NOT_FOUND |
 | `list_requests` | List requests in your nonprofit, newest first. | `status?: Status`, `fundId?`, `limit?: integer 1-200, default 50` | `{ requests: Request[], hasMore: boolean }` | VALIDATION_ERROR, NOT_FOUND (fund) |
-| `get_funding_summary` | Show allocation, committed, paid and available for one fund, or for all funds. | `fundId?` | `{ funds: FundSummary[] }` | NOT_FOUND |
+| `get_funding_summary` | Show allocation, committed, paid and available for one fund, or for all funds. | `fundId?` | `{ funds: FundSummary[] }` | VALIDATION_ERROR, NOT_FOUND |
 
 ## Annotations
 | Tools | readOnly | destructive | idempotent | openWorld |
