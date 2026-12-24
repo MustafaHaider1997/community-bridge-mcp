@@ -1,6 +1,6 @@
 # Community Bridge funding server: specification
 
-Status: v1.1. v1.0 was written before implementation. Later changes are recorded in section 10.
+Status: v1.2. v1.0 was written before implementation. Later changes are recorded in section 10.
 Tool schemas and error payloads: [docs/tool-contracts.md](docs/tool-contracts.md).
 
 ## 1. Purpose and scope
@@ -39,11 +39,11 @@ committed = sum(amount of Approved requests)
 paid      = sum(amount of Paid requests)
 available = allocation - committed - paid
 ```
-Payment is therefore a single status change. It cannot reduce available funds a second time, and there is no stored balance to drift.
+Payment is one status change, so it cannot reduce available funds a second time.
 
-**Approval** succeeds when `amount <= available`; exactly equal is allowed. Otherwise it returns `INSUFFICIENT_FUNDS` and the request stays Pending, so it can be approved later or rejected.
+**Approval** succeeds when `amount <= available`; exactly equal is allowed. Otherwise it returns `INSUFFICIENT_FUNDS` and the request stays Pending.
 
-**Validation.** Amount is a decimal string matching `^[0-9]{1,9}(\.[0-9]{1,2})?$` and greater than zero, so `"300"`, `"300.5"` and `"300.00"` are valid. Signs, commas, exponents, spaces and a third decimal are rejected, never rounded. Purpose is 1-500 characters after trimming. The amount may exceed current availability at submission, because submission reserves nothing. An ID that is blank or over 100 characters is a `VALIDATION_ERROR`; any other unknown ID is `NOT_FOUND`. `limit` is 1-200.
+**Validation.** Amount is a decimal string matching `^[0-9]{1,9}(\.[0-9]{1,2})?$` and greater than zero, so `"300"`, `"300.5"` and `"300.00"` are valid. Signs, commas, exponents, spaces and a third decimal are rejected, never rounded. Purpose is 1-500 characters after trimming. The amount may exceed current availability. An ID that is blank or over 100 characters is a `VALIDATION_ERROR`; any other unknown ID is `NOT_FOUND`. `limit` is 1-200.
 
 **Listing order.** Newest first by creation time, then by insertion order.
 
@@ -51,7 +51,7 @@ Payment is therefore a single status change. It cannot reduce available funds a 
 | Action | Repeated call |
 |---|---|
 | Submit | `idempotencyKey` (1-100 characters) is required and unique per staff member. The same key with the same normalized participant, fund, amount and purpose returns the original request in its current state with `replayed: true`. Different content returns `IDEMPOTENCY_CONFLICT`. |
-| Approve, reject, pay | Returns `INVALID_STATE` with the current status; nothing changes. A client that lost a response can treat `currentStatus` as confirmation. |
+| Approve, reject, pay | Returns `INVALID_STATE` with the current status; nothing changes. |
 
 **Order of checks.** Identity, role, input format, tenant-scoped lookup, idempotency (submission only), state, funds. The first failure is returned. Arguments that do not fit a tool's input schema (missing, or the wrong JSON type) never reach these checks: the MCP layer returns `VALIDATION_ERROR`.
 
@@ -66,15 +66,15 @@ SQLite file. Every table except `nonprofits` carries `nonprofit_id`.
 | funds | id, nonprofit_id, name, allocation_cents |
 | requests | id, nonprofit_id, participant_id, fund_id, amount_cents, purpose, status, idempotency_key, created_by/at, decided_by/at, paid_by/at |
 
-- **Ownership:** composite foreign keys on `(nonprofit_id, id)` mean a request cannot reference another nonprofit's participant, fund or staff, even through a service bug.
+- **Ownership:** composite foreign keys on `(nonprofit_id, id)` stop a request referencing another nonprofit's records.
 - **Money:** INTEGER cents in storage, `long` in code, decimal strings at the interface. No floating point anywhere.
 - **Time:** UTC, ISO 8601.
 
 **Two independent guards for R-06, R-07 and R-13**
-1. *Service:* each write reads and changes data inside one `BEGIN IMMEDIATE` transaction. SQLite allows one writer at a time across processes, so a competing approval waits, then sees the updated totals.
-2. *Database:* triggers reject an approval that would exceed the allocation, any transition outside section 3, any change to submitted fields, and any deletion. `UNIQUE(created_by, idempotency_key)` blocks duplicate submissions.
+1. *Service:* each write reads and changes data inside one `BEGIN IMMEDIATE` transaction. A competing approval waits, then sees the updated totals.
+2. *Database:* triggers reject overspending, transitions outside section 3, edits and deletions. `UNIQUE(created_by, idempotency_key)` blocks duplicate submissions.
 
-A lock wait over 10 seconds returns the retryable error `BUSY`. If a database guard fires, the service has a bug: the transaction rolls back, details go to stderr, and the caller sees `INTERNAL_ERROR`.
+A lock wait over 10 seconds returns the retryable error `BUSY`. A database guard firing means a service bug: details go to stderr and the caller sees `INTERNAL_ERROR`.
 
 ## 5. MCP interface
 Transport is stdio. Full schemas are in [docs/tool-contracts.md](docs/tool-contracts.md).
@@ -88,14 +88,12 @@ Transport is stdio. Full schemas are in [docs/tool-contracts.md](docs/tool-contr
 | `reject_request` | Closes a Pending request | ProgramManager |
 | `record_payment` | Moves committed to paid (simulated) | Finance |
 
-Error codes: `FORBIDDEN`, `VALIDATION_ERROR`, `NOT_FOUND`, `INVALID_STATE`, `INSUFFICIENT_FUNDS`, `IDEMPOTENCY_CONFLICT`, `BUSY`, `INTERNAL_ERROR`.
-
 ## 6. Permissions
 1. The launcher sets `COMMUNITY_BRIDGE_STAFF_ID`. At startup the server looks it up; missing or unknown exits non-zero with a message on stderr.
 2. Role and nonprofit are read from the `staff` table on every call. No tool accepts a role, staff ID or nonprofit ID, and unrecognized arguments have no effect.
-3. The service, not the MCP layer, checks the role and adds `nonprofit_id` to every query.
-4. A record in another nonprofit returns exactly the same `NOT_FOUND` as one that does not exist.
-5. Purpose and names are data. They are stored and returned, never interpreted.
+3. The service, not the MCP layer, checks the role and filters every query by nonprofit.
+4. Another nonprofit's record returns the same `NOT_FOUND` as one that does not exist.
+5. Stored text is never interpreted.
 
 The environment variable is trusted for this exercise only: anyone who controls the launcher controls the identity.
 
@@ -134,20 +132,17 @@ Each task is one commit and starts only when the previous gate passes.
 | T5 Competing processes, end-to-end demo | AC-06 passes, and fails when both guards are removed |
 | T6 Documentation | Documented commands work from a fresh clone |
 
-**Delegating to an AI agent.** Give it one task at a time with the relevant requirement IDs, the files it may change and the gate. It must not invent behavior: a gap in this document is raised and recorded in section 10. Review the diff against the requirement IDs, check that each test can actually fail, and rerun the gate independently of the agent's own report. Transaction, trigger and authorization code gets line-by-line review.
+**Delegating to an AI agent.** Give it one task at a time with the relevant requirement IDs, the files it may change and the gate. Gaps in this document are raised and recorded in section 10, not filled by guessing. Review the diff against the requirement IDs, check that each test can fail, and rerun the gate yourself. Review transaction, trigger and authorization code line by line.
 
 ## 9. Production security, open questions and assumptions
-**HTTP hosting with OAuth.** The server would act as an OAuth resource server for the existing authorization provider and publish protected-resource metadata so clients can find it. On every request it would validate the access token's signature against the provider's published keys, plus issuer, audience (this server specifically), expiry and scopes. An invalid token gets 401; a missing scope gets 403. It would never forward the client's token to other services. The token's issuer and subject would map to a staff membership row that supplies nonprofit and role. Scopes limit what a client may attempt; membership decides what the person may do, and both must allow the action. Someone in several nonprofits would select one explicitly, checked against their memberships. `FundingService` takes only a staff ID and resolves the rest itself, so only the step that supplies that ID changes.
+**HTTP hosting with OAuth.** The server would be an OAuth resource server for the existing provider and publish protected-resource metadata. On every request it would validate the access token's signature, issuer, audience (this server), expiry and scopes: 401 for an invalid token, 403 for a missing scope. It would never forward the token. Issuer and subject would map to a staff membership row that supplies nonprofit and role. Scopes limit the client, membership limits the person, and both must allow the action. `FundingService` takes only a staff ID and resolves the rest itself, so only the step that supplies that ID changes.
 
 | Open question | Assumption |
 |---|---|
 | Must a rejection include a reason? | No; only who and when are recorded. |
 | Are there approval limits or second approvers? | No. |
 | Do funds expire or restrict purposes? | No. |
-| Are two similar requests under different keys duplicates? | No; the manager judges at approval. |
-| Can one person hold several roles or nonprofits? | No; one of each. |
 | Can allocations change? | Not through this server. |
-| How long must history be kept? | Indefinitely; nothing is deleted. |
 
 ## 10. Revisions
 | Version | Change | Reason |
@@ -157,3 +152,4 @@ Each task is one commit and starts only when the previous gate passes.
 | 1.1 | Widened AC-06, AC-07 and AC-13 | Same-request races, some transitions and non-amount inputs were untested |
 | 1.1 | Defined ID format, `limit` range, listing tie-break and schema-mismatch errors | An implementer would have had to guess |
 | 1.1 | Section 9: the service takes a staff ID, not a resolved caller | It contradicted section 6, which reads the role on every call |
+| 1.2 | Shortened; no behavior changed. Three minor open questions removed | Three-page limit; the full text is in Git history |

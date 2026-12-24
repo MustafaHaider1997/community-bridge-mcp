@@ -49,7 +49,7 @@ Claude Code drafted the specification, code and tests from my instructions. I ap
 3. **Debugging.** *Prompt:* one commit per task, only "when the gate passes." *Result:* two failing tests found real faults. Re-approving a request tripped the overspend trigger instead of the transition trigger, and `status: 99` returned an empty list because the SDK's enum converter replaced ours. Both were fixed in the code, not the tests. *Evidence:* the failing runs, then AC-13 and AC-14 passing.
 
 ## Time, limitations and next steps
-**Time:** @@TIME@@
+**Time:** 50 minutes of recorded session time, against a 3-hour limit: 20 for the first specification and 30 for its review, the build, tests and documents. Any time I spent reading outside those sessions is not included.
 
 **Limitations**
 - Whoever controls the environment variable controls the identity, and anyone who can write to the database file can bypass the service. The triggers do not cover a lowered fund allocation.

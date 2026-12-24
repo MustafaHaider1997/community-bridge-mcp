@@ -1,16 +1,16 @@
-# Handoff: state at the end of session 1
+# Handoff: working notes
 
 ## Status
 | Task | State |
 |---|---|
 | T0 Specification | Written and committed before any code. The author approved v1.1 on 2026-12-24, from a summary, a gap list against the brief and the proposed changes. |
-| T1-T6 | In progress; see `git log`. |
+| T1-T6 | Done, one commit each. Results are in `VERIFICATION.md`. |
 
 ## Time log (cap: 3 hours of active work)
 | Session | UTC | Work |
 |---|---|---|
 | 1 | 2026-12-24, 13:20 to 13:40 | Brief analysis, planning, specification, handoff |
-| 2 | 2026-12-24, 15:14 to (open) | Spec review and v1.1, then T1-T6 |
+| 2 | 2026-12-24, 15:14 to 15:43 | Spec review and v1.1, then T1-T6 |
 
 This is elapsed session time. The author's reading and review time outside it is not included; add it before submission.
 
@@ -64,9 +64,7 @@ All pinned in `Directory.Packages.props`, with lock files. Two differ from the s
 ## Competing-approval proof (AC-06)
 Start two server processes on one database, with funds for only one request. Release both approvals together and repeat for many rounds. Exactly one must succeed each time. Then, in a scratch copy, remove both guards and confirm the test fails. If it still passes, the test is not creating real overlap: fix the test. Also run with each guard removed alone.
 
-## AI-use evidence so far (real)
-- **Specification.** Context: the brief's rule that payment must not reduce funding "a second time". Suggestion: store no balances; calculate them from request status. Evidence still needed: AC-01 to AC-03 and AC-14 passing.
-- **Planning correction.** The AI's approved plan targeted .NET 9 because it was installed, and flagged that its support had ended. The author chose .NET 10.
-- **Specification correction.** The AI's first draft of T0 said "Reviewed by a human" before that had happened. It was corrected before the first commit.
-
-An implementation example and a debugging or verification example still have to come from the real work.
+## AI-use evidence
+The three examples are in `README.md`. Two earlier corrections, from session 1:
+- **Planning.** The AI's approved plan targeted .NET 9 because it was installed, and flagged that its support had ended. The author chose .NET 10.
+- **Specification.** The AI's first draft of T0 said "Reviewed by a human" before that had happened. It was corrected before the first commit.

@@ -47,7 +47,7 @@ Run on 2026-12-24, macOS 27.0.1 (arm64), SDK 10.0.405.
 | Core tests | 62 passed, 0 failed |
 | End-to-end tests | 13 passed, 0 failed |
 | Demo | Passed: $300 paid, $0 committed, $9,700 available |
-| README commands in a fresh clone | @@CLONE@@ |
+| README commands in a fresh clone | All passed: restore, build, reset, server start, tests (62 and 13), demo |
 
 **Failed during development, then fixed:** the overspend trigger fired on a repeated approval (T2), and an unknown numeric `status` returned an empty list (T4).
 
