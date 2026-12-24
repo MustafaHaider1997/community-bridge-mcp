@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol" />
+    <ProjectReference Include="../../src/CommunityBridge.Core/CommunityBridge.Core.csproj" />
+    <!-- Built first, but started as a separate process. -->
+    <ProjectReference Include="../../src/CommunityBridge.Server/CommunityBridge.Server.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+</Project>
