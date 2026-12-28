@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol" />
+    <PackageReference Include="xunit.v3" />
+    <Using Include="Xunit" />
+    <Compile Include="../CommunityBridge.Core.Tests/TestDatabase.cs" Link="TestDatabase.cs" />
+    <ProjectReference Include="../../src/CommunityBridge.Core/CommunityBridge.Core.csproj" />
+    <!-- Built first, but started as a separate process. -->
+    <ProjectReference Include="../../src/CommunityBridge.Server/CommunityBridge.Server.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+</Project>
